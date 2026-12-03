@@ -1050,6 +1050,13 @@ a {
   }
 }
 
+/* Centraliza no desktop com a mesma largura útil do cabeçalho (main.wrap > * zera o max-width). */
+main.wrap > .page-404 {
+  max-width: calc(1100px - 2 * var(--wrap-pad));
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .page-404 .err-code {
   font-size: 0.875rem;
   letter-spacing: 0.08em;
