@@ -12,6 +12,7 @@ const ARTIGOS_RELACIONADOS_CALC = 6;
 const CALCULADORAS = {
   'simulador-fire': { href: '/simulador-fire/', nome: 'Simulador FIRE' },
   'pj-vs-clt': { href: '/pj-vs-clt/', nome: 'PJ x CLT' },
+  'salario-liquido': { href: '/salario-liquido/', nome: 'Salário líquido CLT' },
   'ir-investimentos': { href: '/ir-investimentos/', nome: 'IR de investimentos' },
   'poupanca': { href: '/poupanca/', nome: 'Simulador de poupança' },
   'taxa-equivalente': { href: '/taxa-equivalente/', nome: 'Taxa equivalente' },
@@ -24,6 +25,7 @@ const PAGINAS_FIXAS = [
   '/',
   '/simulador-fire/',
   '/pj-vs-clt/',
+  '/salario-liquido/',
   '/ir-investimentos/',
   '/ferramentas/',
   '/juros-compostos/',

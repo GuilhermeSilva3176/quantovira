@@ -35,18 +35,75 @@
   function memoriaIrrf(rendimento, deducaoLegal, regras) {
     var ir = regras.irpf;
     var red = ir.reducaoMensal;
-    var deducao = Math.max(deducaoLegal || 0, ir.descontoSimplificadoMensal);
+    var legal = deducaoLegal || 0;
+    var simplificado = ir.descontoSimplificadoMensal;
+    var deducao = Math.max(legal, simplificado);
     var base = Math.max(0, rendimento - deducao);
-    var impostoTabelaValor = impostoTabela(base, ir.tabelaMensal);
+    var faixa = faixaDe(ir.tabelaMensal, base);
+    var impostoTabelaValor = Math.max(0, base * faixa.aliquota - faixa.deducao);
     var reducao = 0;
     if (rendimento <= red.faixaZeraAte) reducao = Math.min(impostoTabelaValor, red.reducaoMaximaParaZerar);
     else if (rendimento <= red.faixaParcialAte) reducao = Math.min(impostoTabelaValor, Math.max(0, red.constante - red.coeficiente * rendimento));
     return {
+      deducaoLegal: round2(legal),
+      descontoSimplificado: round2(simplificado),
+      usouDescontoSimplificado: simplificado > legal,
       deducao: round2(deducao),
       base: round2(base),
+      faixaAliquota: faixa.aliquota,
+      faixaDeducao: round2(faixa.deducao),
       impostoTabela: round2(impostoTabelaValor),
       reducao: round2(reducao),
       devido: round2(Math.max(0, impostoTabelaValor - reducao))
+    };
+  }
+  function memoriaInssEmpregado(salario, regras) {
+    var t = regras.inssEmpregado;
+    var limitado = Math.min(Math.max(0, salario || 0), t.teto);
+    var linhas = [];
+    var total = 0;
+    var anterior = 0;
+    for (var i = 0; i < t.faixas.length; i++) {
+      var topo = t.faixas[i].ate;
+      var parcela = Math.min(limitado, topo) - anterior;
+      if (parcela > 0) {
+        var valor = parcela * t.faixas[i].aliquota;
+        linhas.push({
+          de: anterior,
+          ate: Math.min(limitado, topo),
+          aliquota: t.faixas[i].aliquota,
+          base: round2(parcela),
+          contribuicao: round2(valor)
+        });
+        total += valor;
+      }
+      anterior = topo;
+      if (limitado <= topo) break;
+    }
+    return { linhas: linhas, total: round2(total), baseLimitada: round2(limitado), teto: t.teto };
+  }
+  function deducaoLegalIrrfMensal(inss, dependentes, regras) {
+    var n = Math.max(0, Math.floor(dependentes || 0));
+    return round2((inss || 0) + n * regras.irpf.deducaoDependenteMensal);
+  }
+  function calcSalarioLiquidoClt(input, regras) {
+    var bruto = Math.max(0, input.bruto || 0);
+    var dependentes = Math.max(0, Math.floor(input.dependentes || 0));
+    var outros = Math.max(0, input.outrosDescontos || 0);
+    var inssMem = memoriaInssEmpregado(bruto, regras);
+    var inss = inssMem.total;
+    var dedLegal = deducaoLegalIrrfMensal(inss, dependentes, regras);
+    var irrf = memoriaIrrf(bruto, dedLegal, regras);
+    var liquido = round2(bruto - inss - irrf.devido - outros);
+    return {
+      bruto: bruto,
+      dependentes: dependentes,
+      outrosDescontos: outros,
+      inss: inss,
+      inssMemoria: inssMem,
+      deducaoLegal: dedLegal,
+      irrf: irrf,
+      liquido: liquido
     };
   }
   function irrfMensal(rendimento, deducaoLegal, regras) {
@@ -339,12 +396,15 @@
   var api = {
     round2: round2,
     inssEmpregado: inssEmpregado,
+    memoriaInssEmpregado: memoriaInssEmpregado,
+    deducaoLegalIrrfMensal: deducaoLegalIrrfMensal,
     memoriaIrrf: memoriaIrrf,
     memoriaIrAnual: memoriaIrAnual,
     irrfMensal: irrfMensal,
     irExclusivo: irExclusivo,
     aliquotaEfetiva: aliquotaEfetiva,
     calcClt: calcClt,
+    calcSalarioLiquidoClt: calcSalarioLiquidoClt,
     calcPj: calcPj,
     comparar: comparar
   };

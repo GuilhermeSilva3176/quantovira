@@ -48,11 +48,17 @@
       "descricaoCurta": "Veja quanto a ação paga em proventos",
       "relacionadas": ["preco-teto", "preco-medio", "ir-investimentos"]
     },
+    "salario-liquido": {
+      "nome": "Salário líquido CLT",
+      "icone": "∑",
+      "descricaoCurta": "INSS e IR na folha com as regras de 2026",
+      "relacionadas": ["pj-vs-clt", "ir-investimentos", "simulador-fire"]
+    },
     "pj-vs-clt": {
       "nome": "PJ x CLT",
       "icone": "⚖",
       "descricaoCurta": "Compare o líquido anual como empregado e como PJ",
-      "relacionadas": ["simulador-fire", "ir-investimentos", "juros-compostos"]
+      "relacionadas": ["salario-liquido", "ir-investimentos", "simulador-fire"]
     },
     "ir-investimentos": {
       "nome": "IR de investimentos",

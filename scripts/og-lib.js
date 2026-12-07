@@ -8,7 +8,7 @@ const OG_FALLBACK = S.OG_IMAGE;
 const OG_PAGES_DIR = 'assets/og-pages';
 
 const TOOL_SLUGS = new Set([
-  'simulador-fire', 'pj-vs-clt', 'ir-investimentos', 'juros-compostos', 'renda-fixa',
+  'simulador-fire', 'pj-vs-clt', 'salario-liquido', 'ir-investimentos', 'juros-compostos', 'renda-fixa',
   'poupanca', 'preco-teto', 'preco-medio', 'dividend-yield', 'rentabilidade-real',
   'taxa-equivalente'
 ]);
