@@ -228,3 +228,12 @@ PAGES.forEach(function (meta) {
   fs.writeFileSync(file, html);
   console.log('ok', meta.file);
 });
+
+const notFound = path.join(root, '404.html');
+if (fs.existsSync(notFound)) {
+  let html = fs.readFileSync(notFound, 'utf8');
+  html = html.replace(/<header class="top">[\s\S]*?<\/header>/, S.HEADER);
+  html = html.replace(/<footer class="wrap foot">[\s\S]*?<\/footer>/, S.FOOTER);
+  fs.writeFileSync(notFound, html);
+  console.log('ok', '404.html (shell only)');
+}
