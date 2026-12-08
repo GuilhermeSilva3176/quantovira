@@ -59,8 +59,8 @@ function assertBreadcrumbList(bl) {
   });
 }
 
-t('11 calculadoras na fonte', () => {
-  assert.strictEqual(lib.SLUGS.length, 11);
+t('12 calculadoras na fonte', () => {
+  assert.strictEqual(lib.SLUGS.length, 12);
 });
 
 t('idempotência do inject de trilha', () => {
@@ -132,7 +132,7 @@ t('hub ferramentas: trilha, CollectionPage e sem WebApplication', () => {
   assert.strictEqual(col.length, 1);
   const list = col[0].mainEntity;
   assert.strictEqual(list['@type'], 'ItemList');
-  assert.strictEqual(list.itemListElement.length, 11);
+  assert.strictEqual(list.itemListElement.length, 12);
   list.itemListElement.forEach(function (item, i) {
     assert.strictEqual(item.position, i + 1);
     assert.ok(item.url.startsWith(lib.SITE));

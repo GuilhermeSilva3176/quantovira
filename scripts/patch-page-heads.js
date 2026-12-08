@@ -43,6 +43,19 @@ const PAGES = [
     })
   },
   {
+    file: 'salario-liquido/index.html',
+    title: 'Salário líquido 2026: calculadora CLT com INSS e IR | Quanto Vira',
+    description: 'Calcule o salário líquido CLT em 2026: INSS progressivo, IRRF com redução até R$ 5 mil, dependentes e outros descontos na folha. Passo a passo gratuito.',
+    canonical: S.SITE + '/salario-liquido/',
+    ogType: 'website',
+    ogDescription: 'INSS, IRRF com a isenção de até R$ 5 mil, dependentes e descontos opcionais — com memória de cálculo.',
+    jsonLd: S.webAppJsonLd({
+      name: 'Salário líquido CLT',
+      url: S.SITE + '/salario-liquido/',
+      description: 'Calculadora de salário líquido CLT com INSS e IRRF das regras de 2026.'
+    })
+  },
+  {
     file: 'ferramentas/index.html',
     title: 'Calculadoras e ferramentas | Quanto Vira',
     description: 'Hub de calculadoras: renda fixa, ações, impostos, carreira e planejamento financeiro com regras do Brasil.',

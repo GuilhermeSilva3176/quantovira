@@ -11,8 +11,8 @@ const t = (n, f) => {
   console.log('ok -', n);
 };
 
-t('11 calculadoras na fonte', () => {
-  assert.strictEqual(lib.SLUGS.length, 11);
+t('12 calculadoras na fonte', () => {
+  assert.strictEqual(lib.SLUGS.length, 12);
 });
 
 t('relações exigidas: preço-teto', () => {
