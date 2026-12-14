@@ -100,7 +100,7 @@ function orgWebSiteJsonLd() {
 }
 
 function webAppJsonLd(opts) {
-  return {
+  const obj = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: opts.name,
@@ -118,6 +118,8 @@ function webAppJsonLd(opts) {
     inLanguage: 'pt-BR',
     publisher: { '@type': 'Organization', name: 'Quanto Vira', url: SITE + '/' }
   };
+  if (opts.dateModified) obj.dateModified = opts.dateModified;
+  return obj;
 }
 
 function headBlock(opts) {

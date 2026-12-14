@@ -1148,6 +1148,18 @@ main.wrap > .page-404 {
   }
 }
 
+.vigencia-badge {
+  margin: 0.35rem 0 0.85rem;
+  padding: 0;
+  max-width: 100%;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--muted, #5c6570);
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
 .tablewrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
