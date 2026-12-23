@@ -61,6 +61,83 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
+function stripHtmlToText(html) {
+  return String(html)
+    .replace(/<[^>]*>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .trim();
+}
+
+function slugifyHeading(text) {
+  const s = String(text)
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return s || 'secao';
+}
+
+/** Títulos de referência ou blocos de leitura relacionada ficam de fora do sumário. */
+function headingExcludedFromToc(plain) {
+  const t = String(plain).trim();
+  if (!t) return true;
+  const lower = t.toLowerCase();
+  if (lower === 'fontes' || lower === 'referências' || lower === 'referencias') return true;
+  if (/^mais sobre\b/i.test(t)) return true;
+  if (/^leia também\b/i.test(t)) return true;
+  if (/^artigos relacionados\b/i.test(t)) return true;
+  if (/^últimos artigos\b/i.test(t) || /^ultimos artigos\b/i.test(t)) return true;
+  return false;
+}
+
+function claimSlugId(base, used) {
+  const id0 = (base && String(base).trim()) || 'secao';
+  let id = id0;
+  const orig = id0;
+  let n = 2;
+  while (used[id]) {
+    id = orig + '-' + n;
+    n++;
+  }
+  used[id] = true;
+  return id;
+}
+
+function enrichArticleBodyHtml(html) {
+  const used = Object.create(null);
+  const toc = [];
+  const out = String(html).replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/gi, function (_, attrs, inner) {
+    attrs = attrs || '';
+    const plain = stripHtmlToText(inner);
+    const m = /\bid\s*=\s*["']([^"']+)["']/i.exec(attrs);
+    const base = m ? m[1].trim() : slugifyHeading(plain);
+    const id = claimSlugId(base, used);
+    if (!headingExcludedFromToc(plain)) toc.push({ id: id, text: plain });
+    const rest = attrs.replace(/\s*\bid\s*=\s*["'][^"']*["']/gi, '').trim();
+    return '<h2' + (rest ? ' ' + rest : '') + ' id="' + escapeHtml(id) + '">' + inner + '</h2>';
+  });
+  return { html: out, toc: toc, usedIds: used };
+}
+
+function renderArtigoToc(entries) {
+  if (!entries || entries.length < 2) return '';
+  const n = entries.length;
+  const countLabel = n === 1 ? '(1 tópico)' : '(' + n + ' tópicos)';
+  const items = entries.map(function (e) {
+    return '<li><a href="#' + escapeHtml(e.id) + '">' + escapeHtml(e.text) + '</a></li>';
+  }).join('\n');
+  return '<nav class="artigo-toc" aria-label="Nesta página">\n<details class="artigo-toc-details" open>\n<summary><span class="artigo-toc-title">Nesta página</span> <span class="artigo-toc-count">' + countLabel + '</span></summary>\n<ol class="artigo-toc-list">\n' + items + '\n</ol>\n</details>\n</nav>\n';
+}
+
+function h2Fontes(used) {
+  const id = claimSlugId('fontes', used);
+  return '<h2 id="' + escapeHtml(id) + '">Fontes</h2>';
+}
+
 function dataValida(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
   if (!m) return false;
@@ -317,7 +394,10 @@ function lerArtigos(root) {
     }
     if (parsed.data.draft === true) { rascunhos++; return; }
     const meta = validar(slug, parsed.data);
-    meta.html = renderMarkdown(parsed.body);
+    const rendered = enrichArticleBodyHtml(renderMarkdown(parsed.body));
+    meta.html = rendered.html;
+    meta.toc = rendered.toc;
+    meta.usedIds = rendered.usedIds;
     publicados.push(meta);
   });
   publicados.sort(function (a, b) {
@@ -368,11 +448,14 @@ function htmlArtigo(artigo, todosArtigos) {
     return a.slug !== artigo.slug && a.calculadora === artigo.calculadora;
   }).slice(0, 4);
   const blocoRel = relacionados.length ? '\n' + blocoRelacionados(relacionados, 'Mais sobre ' + calc.nome) : '';
+  const usedIds = Object.assign(Object.create(null), artigo.usedIds || {});
+  const tocBlock = renderArtigoToc(artigo.toc || []);
   const main = '<article class="card page prose">\n<h1>' + escapeHtml(artigo.title) + '</h1>\n<p class="byline">Por '
     + escapeHtml(artigo.author) + ' · Atualizado em ' + dataPt(artigo.updated) + '</p>\n<p class="lead">'
-    + escapeHtml(artigo.description) + '</p>\n<aside class="callout"><p>Leve os seus números para a calculadora <a href="'
+    + escapeHtml(artigo.description) + '</p>\n' + tocBlock
+    + '<aside class="callout"><p>Leve os seus números para a calculadora <a href="'
     + calc.href + '">' + escapeHtml(calc.nome) + '</a>.</p></aside>\n' + artigo.html
-    + '\n<h2>Fontes</h2>\n<ul class="sources">' + fontes + '</ul>\n<p class="disclaimer"><strong>Aviso:</strong> texto educativo. Não é recomendação de investimento, nem consultoria financeira, jurídica ou tributária.</p>\n</article>'
+    + '\n' + h2Fontes(usedIds) + '\n<ul class="sources">' + fontes + '</ul>\n<p class="disclaimer"><strong>Aviso:</strong> texto educativo. Não é recomendação de investimento, nem consultoria financeira, jurídica ou tributária.</p>\n</article>'
     + blocoRel;
   return layout({
     title: artigo.title + ' | Quanto Vira',
@@ -493,6 +576,11 @@ module.exports = {
   lerArtigos: lerArtigos,
   parseFrontMatter: parseFrontMatter,
   renderMarkdown: renderMarkdown,
+  enrichArticleBodyHtml: enrichArticleBodyHtml,
+  headingExcludedFromToc: headingExcludedFromToc,
+  slugifyHeading: slugifyHeading,
+  stripHtmlToText: stripHtmlToText,
+  renderArtigoToc: renderArtigoToc,
   validar: validar,
   dataPt: dataPt,
   hojeSaoPaulo: hojeSaoPaulo,

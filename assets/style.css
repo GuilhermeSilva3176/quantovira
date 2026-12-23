@@ -1407,6 +1407,83 @@ details.detalhe > summary {
   max-width: 100%;
 }
 
+.artigo-toc {
+  margin: 14px 0 12px;
+  max-width: 100%;
+}
+
+.artigo-toc-details {
+  background: #f3f5f9;
+  border: 1px solid var(--br);
+  border-left: 4px solid var(--acc);
+  border-radius: 10px;
+  padding: 10px 12px 12px;
+}
+
+.artigo-toc-details > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.artigo-toc-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.artigo-toc-details > summary::before {
+  content: '';
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid var(--ink);
+  transform: rotate(90deg);
+  margin-right: 4px;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.artigo-toc-details:not([open]) > summary::before {
+  transform: rotate(0deg);
+}
+
+.artigo-toc-title {
+  font-weight: 700;
+}
+
+.artigo-toc-count {
+  font-weight: 400;
+  color: var(--mut);
+  font-size: 0.92rem;
+}
+
+.artigo-toc-list {
+  margin: 10px 0 0;
+  padding-left: 1.35rem;
+  color: var(--acc);
+}
+
+.artigo-toc-list li {
+  margin: 6px 0;
+  line-height: 1.45;
+}
+
+.artigo-toc-list a {
+  color: var(--acc);
+  text-decoration: none;
+}
+
+.artigo-toc-list a:hover {
+  text-decoration: underline;
+}
+
 .callout {
   background: var(--acc2);
   border-radius: 12px;
