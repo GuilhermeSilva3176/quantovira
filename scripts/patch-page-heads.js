@@ -4,8 +4,11 @@ const fs = require('fs');
 const path = require('path');
 const S = require('./site-shell.js');
 const ogLib = require('./og-lib.js');
+const vigencia = require('./regras-vigencia.js');
 
 const root = path.resolve(__dirname, '..');
+const vigenciaMeta = vigencia.loadVigenciaMeta(root);
+const ANNUAL_FILES = new Set(vigencia.ANNUAL_PAGE_FILES);
 
 const PAGES = [
   {
@@ -236,7 +239,13 @@ function deferScripts(html) {
 PAGES.forEach(function (meta) {
   const file = path.join(root, meta.file);
   let html = fs.readFileSync(file, 'utf8');
+  if (ANNUAL_FILES.has(meta.file) && meta.jsonLd) {
+    meta.jsonLd = Object.assign({}, meta.jsonLd, { dateModified: vigenciaMeta.conferidoEm });
+  }
   html = patchHead(html, meta);
+  if (ANNUAL_FILES.has(meta.file)) {
+    html = vigencia.patchVigenciaBadge(html, vigencia.vigenciaBadgeHtml(vigenciaMeta));
+  }
   html = deferScripts(html);
   fs.writeFileSync(file, html);
   console.log('ok', meta.file);

@@ -511,18 +511,6 @@ function injetar(html, bloco) {
   return html.replace('</main>', trecho + '\n</main>');
 }
 
-function sitemap(artigos) {
-  const linhas = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
-  PAGINAS_FIXAS.forEach(function (p) {
-    linhas.push('  <url><loc>' + SITE + p + '</loc></url>');
-  });
-  artigos.slice().sort(function (a, b) { return a.slug < b.slug ? -1 : 1; }).forEach(function (a) {
-    linhas.push('  <url><loc>' + SITE + '/artigos/' + a.slug + '/</loc><lastmod>' + dataComFuso(a.updated) + '</lastmod></url>');
-  });
-  linhas.push('</urlset>', '');
-  return linhas.join('\n');
-}
-
 function escrever(arquivo, conteudo) {
   fs.mkdirSync(path.dirname(arquivo), { recursive: true });
   const atual = fs.existsSync(arquivo) ? fs.readFileSync(arquivo, 'utf8') : null;
@@ -557,7 +545,6 @@ function build(root) {
     const novo = injetar(html, blocoRelacionados(lista, titulo));
     if (novo !== html) fs.writeFileSync(arquivo, novo);
   });
-  escrever(path.join(root, 'sitemap.xml'), sitemap(artigos));
   return lidos;
 }
 
@@ -572,6 +559,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  PAGINAS_FIXAS: PAGINAS_FIXAS,
   build: build,
   lerArtigos: lerArtigos,
   parseFrontMatter: parseFrontMatter,

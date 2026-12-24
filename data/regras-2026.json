@@ -1,5 +1,6 @@
 {
   "ano": 2026,
+  "conferidoEm": "2026-12-14",
   "descricao": "Parâmetros usados pela calculadora PJ vs CLT. Cada item traz a fonte e o ano de referência. Itens com verificado false não entram no cálculo como se fossem um número oficial.",
   "salarioMinimo": {
     "valor": 1621,
