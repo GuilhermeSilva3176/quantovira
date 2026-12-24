@@ -3,6 +3,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const B = require('./scripts/build-artigos.js');
+const genSitemap = require('./scripts/gen-sitemap.js');
 
 let ok = 0;
 const t = (n, f) => { f(); ok++; console.log('ok -', n); };
@@ -92,6 +93,7 @@ t('o build publica o artigo, ignora o rascunho e é idempotente', () => {
   fs.mkdirSync(path.join(root, 'artigos', 'velho'), { recursive: true });
   fs.writeFileSync(path.join(root, 'artigos', 'velho', 'index.html'), 'antigo');
   const r = B.build(root);
+  genSitemap.writeSitemap(root);
   assert.strictEqual(r.publicados.length, 1);
   assert.strictEqual(r.rascunhos, 1);
   assert.ok(!fs.existsSync(path.join(root, 'artigos', 'escondido', 'index.html')));
@@ -117,12 +119,13 @@ t('o build publica o artigo, ignora o rascunho e é idempotente', () => {
   assert.ok(!pj.includes('quanto-guardar'));
   const mapa = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   assert.ok(mapa.includes('https://quantovira.com.br/artigos/'));
-  assert.ok(mapa.includes('https://quantovira.com.br/artigos/quanto-guardar/</loc><lastmod>2026-10-12T00:00:00-03:00</lastmod>'));
+  assert.ok(mapa.includes('https://quantovira.com.br/artigos/quanto-guardar/</loc><lastmod>2026-10-12</lastmod>'));
   assert.ok(paginaArtigo.includes('article:modified_time" content="2026-10-12T00:00:00-03:00"'));
   assert.ok(mapa.includes('https://quantovira.com.br/simulador-fire/'));
   assert.ok(!mapa.includes('escondido'));
   const antes = fs.readFileSync(path.join(root, 'artigos', 'quanto-guardar', 'index.html'), 'utf8');
   B.build(root);
+  genSitemap.writeSitemap(root);
   assert.strictEqual(fs.readFileSync(path.join(root, 'artigos', 'quanto-guardar', 'index.html'), 'utf8'), antes);
   assert.strictEqual(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), home);
   assert.strictEqual(fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8'), mapa);
@@ -147,6 +150,7 @@ t('o exemplo do repositório é rascunho e não vira página', () => {
   assert.strictEqual(B.parseFrontMatter(bruto).data.draft, true);
   const root = raizCom({ 'exemplo.md': bruto });
   const r = B.build(root);
+  genSitemap.writeSitemap(root);
   assert.strictEqual(r.publicados.length, 0);
   assert.strictEqual(r.rascunhos, 1);
   assert.ok(fs.existsSync(path.join(root, 'artigos', 'index.html')));
