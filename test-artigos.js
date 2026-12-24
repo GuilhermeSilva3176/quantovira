@@ -78,8 +78,8 @@ t('front matter lê fontes, rascunho e autor padrão', () => {
 });
 
 t('markdown vira HTML e não deixa HTML cru nem link javascript', () => {
-  const html = B.renderMarkdown(B.parseFrontMatter(publicado).body);
-  assert.ok(html.includes('<h2>O que observar</h2>'));
+  const html = B.enrichArticleBodyHtml(B.renderMarkdown(B.parseFrontMatter(publicado).body)).html;
+  assert.ok(/<h2 id="o-que-observar">O que observar<\/h2>/.test(html));
   assert.ok(html.includes('<li>A idade mediana</li>'));
   assert.ok(html.includes('<strong>não</strong>'));
   assert.ok(html.includes('<a href="/fontes/">metodologia</a>'));
